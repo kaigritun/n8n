@@ -199,8 +199,8 @@ async function onCustomInputSubmit() {
 	if (!inputText.value.trim()) return;
 	const content = inputText.value;
 	inputText.value = '';
-	focusedNodesStore.clearAll();
 	await onUserMessage(content);
+	focusedNodesStore.clearAll();
 }
 
 function onNewWorkflow() {

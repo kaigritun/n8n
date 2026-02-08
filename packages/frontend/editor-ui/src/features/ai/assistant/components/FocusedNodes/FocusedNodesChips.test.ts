@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { setActivePinia } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
 import { createComponentRenderer } from '@/__tests__/render';
-import { mockedStore } from '@/__tests__/utils';
 import FocusedNodesChips from './FocusedNodesChips.vue';
 import { useFocusedNodesStore } from '../../focusedNodes.store';
 import type { FocusedNode } from '../../focusedNodes.types';
@@ -47,7 +46,7 @@ vi.mock('@/app/composables/useTelemetry', () => ({
 
 // Mock useDebounceFn
 vi.mock('@vueuse/core', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@vueuse/core')>();
+	const actual = await importOriginal<Record<string, unknown>>();
 	return {
 		...actual,
 		useDebounceFn: (fn: (...args: unknown[]) => void) => fn,

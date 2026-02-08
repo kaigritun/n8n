@@ -49,7 +49,7 @@ vi.mock('@n8n/design-system', async (importOriginal) => {
 				'autofocus',
 			],
 			emits: ['update:modelValue', 'input', 'keydown', 'submit', 'stop', 'upgrade-click'],
-			setup(props, { slots, emit, expose }) {
+			setup(_props, { slots, emit, expose }) {
 				expose({
 					focusInput: vi.fn(),
 				});
@@ -96,7 +96,7 @@ vi.mock('@/app/composables/useTelemetry', () => ({
 
 // Mock useDebounceFn
 vi.mock('@vueuse/core', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@vueuse/core')>();
+	const actual = await importOriginal<Record<string, unknown>>();
 	return {
 		...actual,
 		useDebounceFn: (fn: (...args: unknown[]) => void) => fn,
@@ -238,7 +238,7 @@ describe('ChatInputWithMention', () => {
 			});
 
 			const label = getByText('HTTP Request');
-			await label.closest('span')?.click();
+			label.closest('span')?.click();
 
 			expect(canvasEventBusEmit).toHaveBeenCalledWith('nodes:select', {
 				ids: ['node-1'],
@@ -277,7 +277,7 @@ describe('ChatInputWithMention', () => {
 
 			// Click remove button on chip
 			const removeButton = container.querySelector('button');
-			await removeButton?.click();
+			removeButton?.click();
 
 			// Should either call setState (if on canvas) or removeNode (if off canvas)
 			expect(removeNodeSpy.mock.calls.length + setStateSpy.mock.calls.length).toBeGreaterThan(0);

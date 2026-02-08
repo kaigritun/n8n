@@ -413,9 +413,9 @@ export const useBuilderStore = defineStore(STORES.BUILDER, () => {
 		userMessage: string,
 		messageId: string,
 		revertVersion?: { id: string; createdAt: string },
+		focusedNodeNames?: string[],
 	) {
-		const focusedNodeNames = focusedNodesStore.confirmedNodes.map((n) => n.nodeName);
-		const userMsg = createUserMessage(userMessage, messageId, revertVersion, focusedNodeNames);
+		const userMsg = createUserMessage(userMessage, messageId, revertVersion, focusedNodeNames ?? []);
 		chatMessages.value = clearRatingLogic([...chatMessages.value, userMsg]);
 		addLoadingAssistantMessage(locale.baseText('aiAssistant.thinkingSteps.thinking'));
 		streaming.value = true;
@@ -564,6 +564,8 @@ export const useBuilderStore = defineStore(STORES.BUILDER, () => {
 			return;
 		}
 
+		const focusedNodeNames = focusedNodesStore.confirmedNodes.map((n) => n.nodeName);
+
 		let revertVersion;
 		try {
 			revertVersion = await saveWorkflowAndGetRevertVersion();
@@ -610,7 +612,7 @@ export const useBuilderStore = defineStore(STORES.BUILDER, () => {
 
 		resetManualExecutionStats();
 
-		prepareForStreaming(text, userMessageId, revertVersion);
+		prepareForStreaming(text, userMessageId, revertVersion, focusedNodeNames);
 
 		const executionResult = workflowsStore.workflowExecutionData?.data?.resultData;
 		const payload = await createBuilderPayload(text, userMessageId, {

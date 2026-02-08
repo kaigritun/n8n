@@ -97,19 +97,21 @@ function handleRemoveAllConfirmed() {
 				<N8nPopover v-if="shouldBundleConfirmed" side="top" width="220px">
 					<template #trigger>
 						<span :class="$style.bundledChip">
-							<N8nIcon icon="layers" size="small" :class="$style.bundledIcon" />
+							<span :class="$style.bundledIconWrapper">
+								<N8nIcon icon="layers" size="small" :class="$style.bundledIcon" />
+								<button
+									type="button"
+									:class="$style.bundledRemoveButton"
+									@click.stop="handleRemoveAllConfirmed"
+								>
+									<N8nIcon icon="x" size="small" />
+								</button>
+							</span>
 							<span :class="$style.label">{{
 								i18n.baseText('focusedNodes.nodesCount', {
 									interpolate: { count: confirmedCount },
 								})
 							}}</span>
-							<button
-								type="button"
-								:class="$style.removeButton"
-								@click.stop="handleRemoveAllConfirmed"
-							>
-								<N8nIcon icon="x" size="xsmall" />
-							</button>
 						</span>
 					</template>
 					<template #content>
@@ -196,20 +198,43 @@ function handleRemoveAllConfirmed() {
 	gap: var(--spacing--4xs);
 	height: 24px;
 	padding: 0 var(--spacing--2xs);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	background-color: var(--background--success);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	border: 1px solid var(--background--success);
+	background-color: light-dark(var(--color--green-100), var(--color--green-900));
+	border: 1px solid light-dark(var(--color--green-100), var(--color--green-900));
 	border-radius: var(--radius);
 	font-size: var(--font-size--2xs);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
+	color: light-dark(var(--color--green-800), var(--color--green-200));
 	white-space: nowrap;
 }
 
+.bundledIconWrapper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+}
+
 .bundledIcon {
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
+	color: light-dark(var(--color--green-800), var(--color--green-200));
+
+	.bundledChip:hover & {
+		display: none;
+	}
+}
+
+.bundledRemoveButton {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	background: none;
+	border: none;
+	cursor: pointer;
+	color: light-dark(var(--color--green-800), var(--color--green-200));
+
+	.bundledChip:hover & {
+		display: flex;
+	}
 }
 
 .bundledUnconfirmedChip {
@@ -239,26 +264,6 @@ function handleRemoveAllConfirmed() {
 
 .label {
 	line-height: 1;
-}
-
-.removeButton {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 24px;
-	min-height: 24px;
-	padding: 0;
-	margin-left: var(--spacing--4xs);
-	background: none;
-	border: none;
-	cursor: pointer;
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
-
-	&:hover {
-		/* stylelint-disable-next-line @n8n/css-var-naming */
-		color: var(--text-color--success);
-	}
 }
 
 .expandedNodeList {

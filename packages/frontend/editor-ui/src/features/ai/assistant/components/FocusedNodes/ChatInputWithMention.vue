@@ -143,6 +143,7 @@ function onKeyDown(event: KeyboardEvent) {
 function onSubmit() {
 	if (!showDropdown.value) {
 		emit('submit');
+		focusedNodesStore.removeAllConfirmed();
 	}
 }
 
@@ -155,7 +156,12 @@ function onUpgradeClick() {
 }
 
 function handleDropdownKeyDown(event: KeyboardEvent) {
-	handleKeyDown(event);
+	const handled = handleKeyDown(event);
+	if (handled && (event.key === 'Enter' || event.key === 'Tab')) {
+		void nextTick(() => {
+			focusInput();
+		});
+	}
 }
 
 function handleDropdownSelect(node: { id: string; name: string; type: string }) {
@@ -212,9 +218,7 @@ defineExpose({
 			@stop="onStop"
 			@upgrade-click="onUpgradeClick"
 		>
-			<!-- Confirmed chips - inline with text input (only when feature enabled) -->
 			<template v-if="isFeatureEnabled && hasConfirmedNodes" #inline-chips>
-				<!-- Individual confirmed chips (1-3 nodes) -->
 				<FocusedNodeChip
 					v-for="node in individualConfirmedNodes"
 					:key="node.nodeId"
@@ -222,19 +226,20 @@ defineExpose({
 					@click="handleChipClick(node.nodeId)"
 					@remove="handleRemove(node.nodeId)"
 				/>
-				<!-- Bundled confirmed chip (4+ nodes) with expandable popover -->
 				<N8nPopover v-if="shouldBundleConfirmed" side="top" width="220px">
 					<template #trigger>
 						<span :class="$style.bundledConfirmedChip">
-							<N8nIcon icon="layers" size="small" :class="$style.bundledConfirmedIcon" />
+							<span :class="$style.bundledIconWrapper">
+								<N8nIcon icon="layers" size="small" :class="$style.bundledConfirmedIcon" />
+								<button type="button" :class="$style.bundledRemoveButton" @click.stop="removeAllConfirmed">
+									<N8nIcon icon="x" size="small" />
+								</button>
+							</span>
 							<span>{{
 								i18n.baseText('focusedNodes.nodesCount', {
 									interpolate: { count: confirmedCount },
 								})
 							}}</span>
-							<button type="button" :class="$style.removeButton" @click.stop="removeAllConfirmed">
-								<N8nIcon icon="x" size="xsmall" />
-							</button>
 						</span>
 					</template>
 					<template #content>
@@ -330,39 +335,42 @@ defineExpose({
 	gap: var(--spacing--4xs);
 	height: 24px;
 	padding: 0 var(--spacing--2xs);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	background-color: var(--background--success);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	border: 1px solid var(--background--success);
+	background-color: light-dark(var(--color--green-100), var(--color--green-900));
+	border: 1px solid light-dark(var(--color--green-100), var(--color--green-900));
 	border-radius: var(--radius);
 	font-size: var(--font-size--2xs);
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
+	color: light-dark(var(--color--green-800), var(--color--green-200));
 	white-space: nowrap;
 }
 
-.bundledConfirmedIcon {
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
-}
-
-.removeButton {
+.bundledIconWrapper {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 24px;
-	min-height: 24px;
+	width: 14px;
+	height: 14px;
+}
+
+.bundledConfirmedIcon {
+	color: light-dark(var(--color--green-800), var(--color--green-200));
+
+	.bundledConfirmedChip:hover & {
+		display: none;
+	}
+}
+
+.bundledRemoveButton {
+	display: none;
+	align-items: center;
+	justify-content: center;
 	padding: 0;
-	margin-left: var(--spacing--4xs);
 	background: none;
 	border: none;
 	cursor: pointer;
-	/* stylelint-disable-next-line @n8n/css-var-naming */
-	color: var(--text-color--success);
+	color: light-dark(var(--color--green-800), var(--color--green-200));
 
-	&:hover {
-		/* stylelint-disable-next-line @n8n/css-var-naming */
-		color: var(--text-color--success);
+	.bundledConfirmedChip:hover & {
+		display: flex;
 	}
 }
 

@@ -67,9 +67,11 @@ export const useKeybindings = (
 
 	if (navigator.keyboard) {
 		void updateLayoutMap();
-		navigator.keyboard.addEventListener('layoutchange', () => {
-			void updateLayoutMap();
-		});
+		if (typeof navigator.keyboard.addEventListener === 'function') {
+			navigator.keyboard.addEventListener('layoutchange', () => {
+				void updateLayoutMap();
+			});
+		}
 	}
 
 	const isDisabled = computed(() => toValue(options?.disabled));

@@ -31,7 +31,7 @@ vi.mock('@/app/stores/posthog.store', () => ({
 
 // Mock useDebounceFn to execute immediately
 vi.mock('@vueuse/core', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('@vueuse/core')>();
+	const actual = await importOriginal<Record<string, unknown>>();
 	return {
 		...actual,
 		useDebounceFn: (fn: (...args: unknown[]) => void) => fn,
